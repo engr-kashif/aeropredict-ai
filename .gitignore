@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+aeropredict.db
+.streamlit/secrets.toml
+models/*.pkl
+.DS_Store
