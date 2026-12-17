@@ -97,27 +97,27 @@ actual_recorded = st.checkbox(
 
 actual = None
 
-if actual_recorded:
-    actual_base = actual_default or now
 
-    st.markdown("**Actual rollout**")
-    c5, c6 = st.columns(2)
+        if actual_recorded:
+            actual_base = actual_default or now
 
-    actual_date = c5.date_input(
-        "Actual rollout date",
-        value=actual_base.date()
-    )
-    actual_time = c6.time_input(
-        "Actual rollout time",
-        value=actual_base.time()
-    )
+            st.markdown("**Actual rollout**")
+            c5, c6 = st.columns(2)
 
-    
+            actual_date = c5.date_input(
+                "Actual rollout date",
+                value=actual_base.date()
+            )
+            actual_time = c6.time_input(
+                "Actual rollout time",
+                value=actual_base.time()
+            )
+
             actual = datetime.combine(actual_date, actual_time)
 
         grounding_reason = st.text_input("Grounding reason", value=e.get("grounding_reason") or "")
         defect = st.text_area("Technical defect description", value=e.get("defect_description") or "")
-        closure = st.selectbox("Closure status", ["Open", "Closed"], index=0 if e.get("closure_status","Open")=="Open" else 1)
+        closure = st.selectbox("Closure status", ["Open", "Closed"], index=0 if e.get("closure_status","Open")=="Closed" else 0)
         check = st.selectbox("Maintenance check type", ["Unscheduled", "A Check", "C Check", "2-Year", "4-Year", "Other"],
                              index=["Unscheduled","A Check","C Check","2-Year","4-Year","Other"].index(e.get("check_type","Unscheduled")) if e.get("check_type","Unscheduled") in ["Unscheduled","A Check","C Check","2-Year","4-Year","Other"] else 0)
         st.markdown("#### Resources and dependencies")
@@ -127,6 +127,7 @@ if actual_recorded:
         available_manpower = q2.number_input("Available manpower", min_value=0, value=int(e.get("available_manpower") or 0))
         additional_findings = q3.number_input("Additional findings", min_value=0, value=int(e.get("additional_findings") or 0))
         q4,q5,q6 = st.columns(3)
+
         required_tooling = q4.number_input("Required tooling units", min_value=0, value=int(e.get("required_tooling") or 0))
         available_tooling = q5.number_input("Available tooling units", min_value=0, value=int(e.get("available_tooling") or 0))
         required_parts = q6.number_input("Required parts (line items)", min_value=0, value=int(e.get("required_parts") or 0))
