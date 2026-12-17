@@ -1,7 +1,16 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
-from database import init_db, load_events, load_factors, save_event, delete_event, replace_factors, import_dataframe
+from database import (
+    init_db,
+    load_events,
+    load_factors,
+    save_event,
+    delete_event,
+    replace_factors,
+    import_dataframe,
+    get_database_status
+)
 from data_processor import validate_upload, prepare_events
 from dashboard import render_dashboard
 from root_cause_analysis import analyse_factors, pareto_table, CATEGORIES
