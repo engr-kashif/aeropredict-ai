@@ -47,55 +47,55 @@ def event_form(existing=None):
         operator = f.text_input("Operator", value=e.get("operator") or "")
         location = g.text_input("Maintenance location", value=e.get("location") or "")
        
-now = datetime.now().replace(second=0, microsecond=0)
+        now = datetime.now().replace(second=0, microsecond=0)
 
-start_default = (
-    pd.to_datetime(e.get("start_datetime")).to_pydatetime()
-    if e.get("start_datetime") else now
-)
+        start_default = (
+            pd.to_datetime(e.get("start_datetime")).to_pydatetime()
+            if e.get("start_datetime") else now
+        )
 
-planned_default = (
-    pd.to_datetime(e.get("planned_rollout")).to_pydatetime()
-    if e.get("planned_rollout") else now + timedelta(days=3)
-)
+        planned_default = (
+        pd.to_datetime(e.get("planned_rollout")).to_pydatetime()
+        if e.get("planned_rollout") else now + timedelta(days=3)
+        )
 
-actual_default = (
-    pd.to_datetime(e.get("actual_rollout")).to_pydatetime()
-    if e.get("actual_rollout") else None
-)
+        actual_default = (
+            pd.to_datetime(e.get("actual_rollout")).to_pydatetime()
+            if e.get("actual_rollout") else None
+        )
 
-st.markdown("**Grounding start**")
-c1, c2 = st.columns(2)
+        st.markdown("**Grounding start**")
+        c1, c2 = st.columns(2)
 
-start_date = c1.date_input(
-    "Start date *",
-    value=start_default.date()
-)
-start_time = c2.time_input(
-    "Start time *",
-    value=start_default.time()
-)
-start = datetime.combine(start_date, start_time)
+        start_date = c1.date_input(
+            "Start date *",
+            value=start_default.date()
+        )
+        start_time = c2.time_input(
+            "Start time *",
+            value=start_default.time()
+        )
+        start = datetime.combine(start_date, start_time)
 
-st.markdown("**Planned rollout**")
-c3, c4 = st.columns(2)
+        st.markdown("**Planned rollout**")
+        c3, c4 = st.columns(2)
 
-planned_date = c3.date_input(
-    "Planned rollout date",
-    value=planned_default.date()
-)
-planned_time = c4.time_input(
-    "Planned rollout time",
-    value=planned_default.time()
-)
-planned = datetime.combine(planned_date, planned_time)
+        planned_date = c3.date_input(
+            "Planned rollout date",
+            value=planned_default.date()
+        )
+        planned_time = c4.time_input(
+            "Planned rollout time",
+            value=planned_default.time()
+        )
+        planned = datetime.combine(planned_date, planned_time)
 
-actual_recorded = st.checkbox(
-    "Actual rollout has occurred",
-    value=actual_default is not None
-)
+        actual_recorded = st.checkbox(
+            "Actual rollout has occurred",
+            value=actual_default is not None
+        )
 
-actual = None
+        actual = None
 
 
         if actual_recorded:
