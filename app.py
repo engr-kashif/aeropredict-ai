@@ -173,7 +173,66 @@ def event_form(existing=None):
         except Exception as ex:
             st.error(f"Unable to save record: {ex}")
 
+
 if page == "Dashboard":
+
+    st.subheader("Synthetic demonstration data")
+
+    demo_file = "data/aeropredict_synthetic_demo_data.csv"
+
+    if st.button("Load Synthetic Demo Data", type="primary"):
+
+        try:
+            demo_df = pd.read_csv(demo_file)
+
+            # Standardise date fields
+            date_columns = [
+                "start_datetime",
+                "planned_rollout",
+                "actual_rollout"
+            ]
+
+            for col in date_columns:
+                if col in demo_df.columns:
+                    demo_df[col] = pd.to_datetime(
+                        demo_df[col],
+                        format="%m/%d/%Y %H:%M",
+                        errors="coerce"
+                    ).dt.strftime("%Y-%m-%d %H:%M:%S")
+
+            # Import strictly as synthetic demonstration data
+            imported, errors = import_dataframe(
+                demo_df,
+                "Synthetic demonstration"
+            )
+
+            if imported:
+                st.success(
+                    f"Successfully imported {imported} synthetic records."
+                )
+
+            if errors:
+                st.warning(
+                    f"{len(errors)} records were not imported:"
+                )
+                for error in errors:
+                    st.write(error)
+
+            st.rerun()
+
+        except FileNotFoundError:
+            st.error(
+                "Demo dataset not found. Check the data folder in GitHub."
+            )
+
+        except Exception as ex:
+            st.error(f"Demo data import failed: {ex}")
+
+    st.caption(
+        "Demonstration records are synthetic and excluded from "
+        "actual operational performance claims."
+    )
+
     render_dashboard(events, factors)
 
 elif page == "Grounding Records":
