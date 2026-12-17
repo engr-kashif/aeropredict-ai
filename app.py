@@ -9,6 +9,7 @@ from bottleneck_analysis import identify_bottlenecks
 from recommendation_engine import recommendations_for_event
 from delay_prediction import predict, train_actual_models
 from report_generator import excel_report, csv_report, pdf_report
+from llm_assistant import generate_rca_explanation
 
 st.set_page_config(page_title="AeroPredict AI", page_icon="✈️", layout="wide")
 init_db()
@@ -159,31 +160,160 @@ elif page == "Add Grounding Event":
     st.subheader("Register a grounding event")
     event_form()
 
+
 elif page == "Root Cause Analysis":
     st.subheader("Delay root cause analysis")
-    st.caption("Contributing factors must be entered separately; delay owner is not treated as proof of root cause.")
+    st.caption(
+        "Contributing factors must be entered separately; "
+        "delay owner is not treated as proof of root cause."
+    )
+
     if not events.empty:
-        ref = st.selectbox("Grounding event", events["reference"].tolist())
+        ref = st.selectbox(
+            "Grounding event",
+            events["reference"].tolist()
+        )
+
         with st.form("factor_form"):
-            category = st.selectbox("Contributing factor category", CATEGORIES)
+            category = st.selectbox(
+                "Contributing factor category",
+                CATEGORIES
+            )
             description = st.text_input("Evidence / description")
-            hours = st.number_input("Attributed delay hours", min_value=0.0, step=1.0)
-            confirmed = st.checkbox("Cause verified by investigation")
-            add = st.form_submit_button("Add contributing factor")
+            hours = st.number_input(
+                "Attributed delay hours",
+                min_value=0.0,
+                step=1.0
+            )
+            confirmed = st.checkbox(
+                "Cause verified by investigation"
+            )
+
+            add = st.form_submit_button(
+                "Add contributing factor"
+            )
+
         if add:
-            current = factors[factors["event_reference"] == ref].to_dict("records") if not factors.empty else []
-            current.append({"category":category,"description":description,"delay_hours":hours,"confirmed":confirmed})
-            replace_factors(ref,current)
+            current = (
+                factors[factors["event_reference"] == ref]
+                .to_dict("records")
+                if not factors.empty else []
+            )
+
+            current.append({
+                "category": category,
+                "description": description,
+                "delay_hours": hours,
+                "confirmed": confirmed
+            })
+
+            replace_factors(ref, current)
             st.success("Contributing factor added.")
             st.rerun()
-    summary = analyse_factors(factors, events)
-    if summary.empty:
-        st.info("No contributing factors have been recorded yet.")
+
+        # Select only the evidence belonging to this event
+        selected_event_df = events[
+            events["reference"] == ref
+        ]
+        selected_event = selected_event_df.iloc[0].to_dict()
+
+        event_factors = (
+            factors[factors["event_reference"] == ref]
+            if not factors.empty else factors
+        )
+
+        st.markdown("### Recorded contributing factors")
+
+        if event_factors.empty:
+            st.info(
+                "No contributing factors have been recorded "
+                "for this event yet."
+            )
+            python_summary = []
+            factor_records = []
+        else:
+            st.dataframe(
+                event_factors,
+                use_container_width=True,
+                hide_index=True
+            )
+
+            event_summary = analyse_factors(
+                event_factors,
+                selected_event_df
+            )
+
+            python_summary = event_summary.to_dict("records")
+            factor_records = event_factors.to_dict("records")
+
+            st.markdown("### Python-based analysis")
+
+            st.dataframe(
+                pareto_table(event_summary),
+                use_container_width=True,
+                hide_index=True
+            )
+
+            if not event_summary.empty:
+                st.plotly_chart(
+                    __import__(
+                        "plotly.express",
+                        fromlist=["bar"]
+                    ).bar(
+                        event_summary,
+                        x="delay_hours",
+                        y="category",
+                        orientation="h",
+                        title="Contributors by recorded delay hours"
+                    ),
+                    use_container_width=True
+                )
+
+            st.caption(
+                "Delay-hour attribution is user-entered and may "
+                "overlap when multiple factors affect the same "
+                "elapsed period. Avoid summing overlapping causes "
+                "as unique aircraft downtime."
+            )
+
+        st.divider()
+        st.markdown("### AI-assisted RCA report")
+
+        st.caption(
+            "Groq AI interprets the recorded evidence and "
+            "Python analysis. It does not establish or certify "
+            "a technical root cause."
+        )
+
+        if st.button(
+            "Generate AI-assisted RCA report",
+            type="primary"
+        ):
+            with st.spinner(
+                "Generating evidence-based RCA report..."
+            ):
+                result = generate_rca_explanation(
+                    selected_event,
+                    factor_records,
+                    python_summary
+                )
+
+            if result["success"]:
+                st.success(
+                    "AI-assisted RCA report generated successfully."
+                )
+
+                st.markdown(result["analysis"])
+
+                st.caption(
+                    "AI model: " + result["model"]
+                )
+
+            else:
+                st.error(result["error"])
+
     else:
-        st.dataframe(pareto_table(summary), use_container_width=True, hide_index=True)
-        st.plotly_chart(__import__("plotly.express", fromlist=["bar"]).bar(summary, x="delay_hours", y="category", orientation="h",
-                          title="Pareto contributors by recorded delay hours"), use_container_width=True)
-        st.caption("Delay-hour attribution is user-entered and may overlap when multiple factors affect the same elapsed period. Avoid summing overlapping causes as unique aircraft downtime.")
+        st.info("No grounding events are available.")
 
 elif page == "Delay Prediction":
     st.subheader("Aircraft rollout risk assessment")
