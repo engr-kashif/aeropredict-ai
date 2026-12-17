@@ -184,23 +184,36 @@ def event_form(existing=None):
 
 
 
+
 if page == "Dashboard":
 
     from pathlib import Path
 
     st.subheader("Synthetic demonstration data")
 
-    demo_file = Path(__file__).parent / "data" / "aeropredict_synthetic_demo_data.csv"
+    demo_file = (
+        Path(__file__).parent
+        / "data"
+        / "aeropredict_synthetic_demo_data.csv"
+    )
+
+    # ----------------------------------------------
+    # LOAD SYNTHETIC DEMONSTRATION DATA
+    # ----------------------------------------------
 
     if st.button("Load Synthetic Demo Data", type="primary"):
 
         try:
+
             if not demo_file.exists():
+
                 st.error(
                     "Demo dataset not found. "
-                    "Check that the CSV file exists inside the data folder."
+                    "Check the data folder in your GitHub repository."
                 )
+
             else:
+
                 demo_df = pd.read_csv(demo_file)
 
                 # Standardise date fields
@@ -211,7 +224,9 @@ if page == "Dashboard":
                 ]
 
                 for col in date_columns:
+
                     if col in demo_df.columns:
+
                         parsed_dates = pd.to_datetime(
                             demo_df[col],
                             format="%m/%d/%Y %H:%M",
@@ -219,21 +234,29 @@ if page == "Dashboard":
                         )
 
                         demo_df[col] = parsed_dates.apply(
-                            lambda x: x.strftime("%Y-%m-%d %H:%M:%S")
-                            if pd.notna(x) else None
+                            lambda x: (
+                                x.strftime("%Y-%m-%d %H:%M:%S")
+                                if pd.notna(x)
+                                else None
+                            )
                         )
 
-                # Identify records already present in the database
+                # Check existing database references
                 existing_events = load_events()
 
                 if not existing_events.empty:
+
                     existing_refs = set(
                         existing_events["reference"].astype(str)
                     )
+
                 else:
+
                     existing_refs = set()
 
-                demo_df["reference"] = demo_df["reference"].astype(str)
+                demo_df["reference"] = (
+                    demo_df["reference"].astype(str).str.strip()
+                )
 
                 new_records = demo_df[
                     ~demo_df["reference"].isin(existing_refs)
@@ -241,46 +264,121 @@ if page == "Dashboard":
 
                 skipped = len(demo_df) - len(new_records)
 
+                # Import only new records
                 if new_records.empty:
+
                     st.info(
                         "All demonstration records are already "
                         "available in the database."
                     )
+
                 else:
+
                     imported, errors = import_dataframe(
                         new_records,
                         "Synthetic demonstration"
                     )
 
                     st.success(
-                        f"Successfully imported {imported} "
-                        "synthetic demonstration records."
+                        f"Import completed: {imported} records imported."
                     )
 
-                    if skipped:
+                    if skipped > 0:
+
                         st.info(
                             f"{skipped} existing records were skipped."
                         )
 
                     if errors:
+
                         st.warning(
-                            f"{len(errors)} records could not be imported:"
+                            f"{len(errors)} records could not be imported."
                         )
 
                         for error in errors:
+
                             st.write(error)
+
+                # Verify database immediately after import
+                status = get_database_status()
+
+                st.markdown("### Import verification")
+
+                st.write(
+                    f"Total records: {status['total_records']}"
+                )
+
+                st.write(
+                    f"Synthetic demonstration records: "
+                    f"{status['synthetic_records']}"
+                )
+
+                st.write(
+                    f"Contributing factors: {status['total_factors']}"
+                )
 
                 st.rerun()
 
         except Exception as ex:
-            st.error(f"Demo data import failed: {ex}")
+
+            st.error(
+                f"Demo data import failed: {ex}"
+            )
 
     st.caption(
         "All demonstration records are synthetic. "
         "They must not be treated as actual airline operational data."
     )
 
+    # ----------------------------------------------
+    # CURRENT DATABASE STATUS
+    # ----------------------------------------------
+
+    st.divider()
+
+    st.subheader("Database Diagnostic")
+
+    try:
+
+        db_status = get_database_status()
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Total Grounding Records",
+            db_status["total_records"]
+        )
+
+        col2.metric(
+            "Synthetic Records",
+            db_status["synthetic_records"]
+        )
+
+        col3.metric(
+            "Contributing Factors",
+            db_status["total_factors"]
+        )
+
+        st.caption(
+            f"Database file: {db_status['database_path']}"
+        )
+
+    except Exception as ex:
+
+        st.error(
+            f"Unable to retrieve database status: {ex}"
+        )
+
+    # ----------------------------------------------
+    # REFRESH DASHBOARD DATA
+    # ----------------------------------------------
+
+    events = load_events()
+    factors = load_factors()
+
     render_dashboard(events, factors)
+
+elif page == "Grounding Records":
 
 elif page == "Grounding Records":
     st.subheader("Grounding record register")
