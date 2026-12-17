@@ -117,7 +117,7 @@ actual = None
 
         grounding_reason = st.text_input("Grounding reason", value=e.get("grounding_reason") or "")
         defect = st.text_area("Technical defect description", value=e.get("defect_description") or "")
-        closure = st.selectbox("Closure status", ["Open", "Closed"], index=0 if e.get("closure_status","Open")=="Closed" else 0)
+        closure = st.selectbox("Closure status", ["Open", "Closed"], index=0 if e.get("closure_status","Open")=="Open" else 1)
         check = st.selectbox("Maintenance check type", ["Unscheduled", "A Check", "C Check", "2-Year", "4-Year", "Other"],
                              index=["Unscheduled","A Check","C Check","2-Year","4-Year","Other"].index(e.get("check_type","Unscheduled")) if e.get("check_type","Unscheduled") in ["Unscheduled","A Check","C Check","2-Year","4-Year","Other"] else 0)
         st.markdown("#### Resources and dependencies")
