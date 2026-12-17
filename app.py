@@ -46,15 +46,75 @@ def event_form(existing=None):
         fleet = d.text_input("Fleet", value=e.get("fleet") or "")
         operator = f.text_input("Operator", value=e.get("operator") or "")
         location = g.text_input("Maintenance location", value=e.get("location") or "")
-        now = datetime.now().replace(second=0, microsecond=0)
-        start_default = pd.to_datetime(e.get("start_datetime")).to_pydatetime() if e.get("start_datetime") else now
-        planned_default = pd.to_datetime(e.get("planned_rollout")).to_pydatetime() if e.get("planned_rollout") else now + timedelta(days=3)
-        actual_default = pd.to_datetime(e.get("actual_rollout")).to_pydatetime() if e.get("actual_rollout") else None
-        x,y,z = st.columns(3)
-        start = x.datetime_input("Grounding start *", value=start_default)
-        planned = y.datetime_input("Planned rollout", value=planned_default)
-        actual = z.datetime_input("Actual rollout", value=actual_default)
-        grounding_reason = st.text_input("Grounding reason", value=e.get("grounding_reason") or "")
+       
+now = datetime.now().replace(second=0, microsecond=0)
+
+start_default = (
+    pd.to_datetime(e.get("start_datetime")).to_pydatetime()
+    if e.get("start_datetime") else now
+)
+
+planned_default = (
+    pd.to_datetime(e.get("planned_rollout")).to_pydatetime()
+    if e.get("planned_rollout") else now + timedelta(days=3)
+)
+
+actual_default = (
+    pd.to_datetime(e.get("actual_rollout")).to_pydatetime()
+    if e.get("actual_rollout") else None
+)
+
+st.markdown("**Grounding start**")
+c1, c2 = st.columns(2)
+
+start_date = c1.date_input(
+    "Start date *",
+    value=start_default.date()
+)
+start_time = c2.time_input(
+    "Start time *",
+    value=start_default.time()
+)
+start = datetime.combine(start_date, start_time)
+
+st.markdown("**Planned rollout**")
+c3, c4 = st.columns(2)
+
+planned_date = c3.date_input(
+    "Planned rollout date",
+    value=planned_default.date()
+)
+planned_time = c4.time_input(
+    "Planned rollout time",
+    value=planned_default.time()
+)
+planned = datetime.combine(planned_date, planned_time)
+
+actual_recorded = st.checkbox(
+    "Actual rollout has occurred",
+    value=actual_default is not None
+)
+
+actual = None
+
+if actual_recorded:
+    actual_base = actual_default or now
+
+    st.markdown("**Actual rollout**")
+    c5, c6 = st.columns(2)
+
+    actual_date = c5.date_input(
+        "Actual rollout date",
+        value=actual_base.date()
+    )
+    actual_time = c6.time_input(
+        "Actual rollout time",
+        value=actual_base.time()
+    )
+
+    actual = datetime.combine(actual_date, actual_time)
+
+         grounding_reason = st.text_input("Grounding reason", value=e.get("grounding_reason") or "")
         defect = st.text_area("Technical defect description", value=e.get("defect_description") or "")
         closure = st.selectbox("Closure status", ["Open", "Closed"], index=0 if e.get("closure_status","Open")=="Open" else 1)
         check = st.selectbox("Maintenance check type", ["Unscheduled", "A Check", "C Check", "2-Year", "4-Year", "Other"],
