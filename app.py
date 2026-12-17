@@ -112,15 +112,18 @@ if actual_recorded:
         value=actual_base.time()
     )
 
-    actual = datetime.combine(actual_date, actual_time)
+    
+            
+            actual = datetime.combine(actual_date, actual_time)
 
-         grounding_reason = st.text_input("Grounding reason", value=e.get("grounding_reason") or "")
+        grounding_reason = st.text_input("Grounding reason", value=e.get("grounding_reason") or "")
         defect = st.text_area("Technical defect description", value=e.get("defect_description") or "")
         closure = st.selectbox("Closure status", ["Open", "Closed"], index=0 if e.get("closure_status","Open")=="Open" else 1)
         check = st.selectbox("Maintenance check type", ["Unscheduled", "A Check", "C Check", "2-Year", "4-Year", "Other"],
                              index=["Unscheduled","A Check","C Check","2-Year","4-Year","Other"].index(e.get("check_type","Unscheduled")) if e.get("check_type","Unscheduled") in ["Unscheduled","A Check","C Check","2-Year","4-Year","Other"] else 0)
         st.markdown("#### Resources and dependencies")
         q1,q2,q3 = st.columns(3)
+
         required_manpower = q1.number_input("Required manpower", min_value=0, value=int(e.get("required_manpower") or 0))
         available_manpower = q2.number_input("Available manpower", min_value=0, value=int(e.get("available_manpower") or 0))
         additional_findings = q3.number_input("Additional findings", min_value=0, value=int(e.get("additional_findings") or 0))
