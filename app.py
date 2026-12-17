@@ -379,8 +379,6 @@ if page == "Dashboard":
     render_dashboard(events, factors)
 
 elif page == "Grounding Records":
-
-elif page == "Grounding Records":
     st.subheader("Grounding record register")
     search = st.text_input("Search reference, registration, type or reason")
     view = events.copy()
