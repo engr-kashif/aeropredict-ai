@@ -368,10 +368,36 @@ elif page == "Root Cause Analysis":
         st.divider()
         st.markdown("### Recorded contributing factors")
 
-        if event_factors.empty:
-            st.info("No contributing factors have been recorded for this event yet.")
-            factor_records = []
-        else:
+       if event_factors.empty:
+    st.info(
+        "No contributing factors have been recorded for this event yet. "
+        "Add a factor using the form above to enable editing and removal."
+    )
+    factor_records = []
+
+    st.markdown("### Edit or remove a contributing factor")
+    st.caption(
+        "These controls will become available after at least one "
+        "contributing factor has been recorded."
+    )
+
+    col_remove, col_clear = st.columns(2)
+
+    with col_remove:
+        st.button(
+            "Remove selected factor",
+            disabled=True,
+            key=f"rca_remove_disabled_{ref}"
+        )
+
+    with col_clear:
+        st.button(
+            "Clear all factors for this event",
+            disabled=True,
+            key=f"rca_clear_disabled_{ref}"
+        )
+
+else:
             display_cols = [
                 c for c in ["id", "category", "description", "delay_hours", "confirmed"]
                 if c in event_factors.columns
